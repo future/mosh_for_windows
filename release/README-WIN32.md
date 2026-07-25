@@ -1,11 +1,14 @@
 # Mosh for Windows（MinGW GCC 移植版）
 
-本專案將 [mosh](https://mosh.org)（mobile shell）的 **mosh-client** 移植到 Windows，
+本專案試驗利用 [Kimi K3](https://www.kimi.com/blog/kimi-k3) + OpenCode 將 [mosh](https://mosh.org)（mobile shell）的 **mosh-client** 移植到 Windows，
+全交由 [Kimi K3](https://www.kimi.com/blog/kimi-k3) 將 [mosh 原始碼](https://github.com/mobile-shell/mosh)  移植/測試, 過程花費大約 $10 。
+
 使用 MinGW-w64 GCC 編譯，**無任何外部函式庫依賴**（不需要 protobuf、zlib、ncurses、OpenSSL）。
 
 - 協定與官方 mosh 完全相容，可連線任何執行 `mosh-server` 的 Linux/Unix 主機（已實測 mosh 1.4.0）
 - 支援 UTF-8 中文顯示與輸入、256 色、全螢幕程式（top、vim、tmux 等）、視窗縮放
 - 終端顯示使用 Windows 10 1607+ 的 Virtual Terminal 序列，支援 Windows Terminal、conhost
+- 僅需將 `release` 目錄即可使用, 將 `release` 複製至目標路徑且將路徑加入 `path` 環境變數即可使用。
 
 ---
 
