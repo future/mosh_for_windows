@@ -1,0 +1,80 @@
+# Makefile.win32 -- build the mosh client for Windows with MinGW-w64 GCC.
+#
+#   mingw32-make -f Makefile.win32            (build mosh-client.exe)
+#   mingw32-make -f Makefile.win32 clean
+#
+# No external dependencies: protobuf, zlib, curses and OpenSSL are all
+# replaced by self-contained code under src/win32 and src/protobufs.
+
+CXX      = g++
+CC       = gcc
+
+TOPDIR   := .
+INCLUDES := -I$(TOPDIR) -I$(TOPDIR)/src/include -I$(TOPDIR)/src/win32/posix
+DEFS     := -D__USE_MINGW_ANSI_STDIO=1 -D_WIN32_WINNT=0x0601 \
+            -DMINIZ_NO_ARCHIVE_APIS -DMINIZ_NO_STDIO
+
+CXXFLAGS ?= -std=c++11 -O2 -Wall
+CFLAGS   ?= -std=c99 -O2 -Wall
+CPPFLAGS += $(INCLUDES) $(DEFS)
+
+LIBS     := -lws2_32 -lbcrypt
+LDFLAGS  ?= -static
+
+CXX_SRCS := \
+  src/frontend/mosh-client.cc \
+  src/frontend/stmclient.cc \
+  src/frontend/terminaloverlay.cc \
+  src/crypto/ocb_internal.cc \
+  src/crypto/base64.cc \
+  src/crypto/crypto.cc \
+  src/network/network.cc \
+  src/network/transportfragment.cc \
+  src/network/compressor.cc \
+  src/statesync/completeterminal.cc \
+  src/statesync/user.cc \
+  src/terminal/parseraction.cc \
+  src/terminal/parser.cc \
+  src/terminal/parserstate.cc \
+  src/terminal/terminal.cc \
+  src/terminal/terminaldispatcher.cc \
+  src/terminal/terminaldisplay.cc \
+  src/terminal/terminaldisplayinit.cc \
+  src/terminal/terminalframebuffer.cc \
+  src/terminal/terminalfunctions.cc \
+  src/terminal/terminaluserinput.cc \
+  src/util/locale_utils.cc \
+  src/util/swrite.cc \
+  src/util/select.cc \
+  src/util/timestamp.cc \
+  src/protobufs/transportinstruction.pb.cc \
+  src/protobufs/userinput.pb.cc \
+  src/protobufs/hostinput.pb.cc \
+  src/win32/wincompat.cc
+
+C_SRCS := \
+  src/win32/miniz.c \
+  src/win32/miniz_tdef.c \
+  src/win32/miniz_tinfl.c
+
+CXX_OBJS := $(CXX_SRCS:.cc=.o)
+C_OBJS   := $(C_SRCS:.c=.o)
+OBJS     := $(CXX_OBJS) $(C_OBJS)
+
+all: mosh-client.exe
+
+mosh-client.exe: $(OBJS)
+	$(CXX) $(LDFLAGS) -o $@ $(OBJS) $(LIBS)
+
+%.o: %.cc
+	$(CXX) $(CXXFLAGS) $(CPPFLAGS) -MMD -MP -c $< -o $@
+
+%.o: %.c
+	$(CC) $(CFLAGS) $(CPPFLAGS) -MMD -MP -c $< -o $@
+
+-include $(OBJS:.o=.d)
+
+clean:
+	-del /Q $(subst /,\,$(OBJS)) mosh-client.exe 2>NUL
+
+.PHONY: all clean

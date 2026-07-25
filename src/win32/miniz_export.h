@@ -1,0 +1,2 @@
+#define MINIZ_EXPORT
+
